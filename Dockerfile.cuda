@@ -1,0 +1,27 @@
+FROM node:24-slim AS web
+WORKDIR /src
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM python:3.11-slim
+RUN useradd -m -u 1000 user
+WORKDIR /home/user/app
+COPY requirements.txt .
+RUN pip install --no-cache-dir 'torch>=2.6,<3' && pip install --no-cache-dir -r requirements.txt
+COPY --chown=user:user server server
+COPY --chown=user:user scripts scripts
+COPY --chown=user:user --from=web /src/dist dist
+USER user
+
+# Mount persistent storage at /home/user/.cache/huggingface (or set FOLIO_MODEL_DIR).
+# Set FOLIO_DOWNLOAD_ON_START=1 to fetch the ~11.8 GB weights automatically if absent.
+ENV FOLIO_DEVICE=cuda \
+    FOLIO_DTYPE=bfloat16 \
+    FOLIO_PUBLIC_SPACE=0 \
+    FOLIO_TRUST_PROXY=1 \
+    FOLIO_DOWNLOAD_ON_START=0
+EXPOSE 7860
+
+CMD ["sh", "-c", "if [ \"$FOLIO_DOWNLOAD_ON_START\" = \"1\" ]; then python -m scripts.download; fi && exec python -m uvicorn server.app:api --host 0.0.0.0 --port 7860 --no-access-log"]

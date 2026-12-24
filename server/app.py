@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import hmac
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,7 +12,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, ConfigDict
@@ -19,7 +21,7 @@ from .detector import Detector, DetectorUnavailable
 from .space import SpaceTruncated
 from .suggestions import candidates, remote_available
 from . import external, preview
-from .generation import provider, hf_token
+from .generation import provider, providers, hf_token
 
 api = FastAPI(title="Folio", docs_url=None, redoc_url=None)
 detector = Detector()
@@ -27,11 +29,52 @@ slots = asyncio.Semaphore(3)
 enable_space = os.getenv("FOLIO_PUBLIC_SPACE", "1") == "1"
 
 
+def _authorized(request: Request) -> bool:
+    password = os.getenv("FOLIO_ACCESS_PASSWORD", "")
+    if not password:
+        return True
+    expected_user = os.getenv("FOLIO_ACCESS_USER", "folio")
+    header = request.headers.get("authorization", "")
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "basic" or not token:
+        return False
+    try:
+        decoded = base64.b64decode(token, validate=True).decode("utf-8")
+    except Exception:
+        return False
+    user, sep, supplied = decoded.partition(":")
+    if not sep:
+        return False
+    return hmac.compare_digest(user, expected_user) and hmac.compare_digest(
+        supplied, password
+    )
+
+
+def _allowed_origin(request: Request) -> bool:
+    origin = request.headers.get("origin")
+    if not origin:
+        return True
+    netloc = urlsplit(origin).netloc
+    hosts = {request.headers.get("host")}
+    if os.getenv("FOLIO_TRUST_PROXY") == "1":
+        forwarded = request.headers.get("x-forwarded-host", "")
+        if forwarded:
+            hosts.add(forwarded.split(",")[0].strip())
+    return netloc in hosts
+
+
 @api.middleware("http")
 async def guard(request: Request, call_next):
+    if not _authorized(request):
+        return Response(
+            status_code=401,
+            headers={
+                "WWW-Authenticate": 'Basic realm="Folio", charset="UTF-8"',
+                "Cache-Control": "no-store",
+            },
+        )
     if request.method == "POST":
-        origin = request.headers.get("origin")
-        if origin and urlsplit(origin).netloc != request.headers.get("host"):
+        if not _allowed_origin(request):
             return JSONResponse(
                 {"detail": "Open Folio in its own tab to scan."}, status_code=403
             )
@@ -81,11 +124,13 @@ class Edit(Scan):
     descriptions: list[str] = Field(default_factory=list, max_length=20)
     remote: bool = False
     allowTie: bool = False
+    rewriteProvider: str | None = Field(default=None, max_length=40)
 
 
 @api.get("/api/v1/status")
 def status():
     editor = provider()
+    available = providers()
     return {
         **detector.status(),
         "providers": external.available(),
@@ -93,6 +138,15 @@ def status():
         "spaceAccount": enable_space and bool(hf_token()),
         "rewriteHost": editor.host if editor else None,
         "rewriteModel": editor.model if editor else None,
+        "rewriteProviders": [
+            {
+                "id": item.id,
+                "label": item.label or item.host or item.id,
+                "host": item.host,
+                "model": item.model,
+            }
+            for item in available
+        ],
     }
 
 
@@ -240,7 +294,7 @@ async def edit(body: Edit, request: Request):
         return withheld(
             "The AI score is already at 0%. Keep this wording or edit it yourself."
         )
-    if body.remote and not remote_available():
+    if body.remote and not remote_available(body.rewriteProvider):
         return withheld(
             "AI editing is unavailable right now. You can still edit this passage.",
             unavailable=True,
@@ -255,6 +309,7 @@ async def edit(body: Edit, request: Request):
         body.remote,
         before=left[-240:],
         after=right[:240],
+        provider_id=body.rewriteProvider,
     )
     if not options:
         return withheld(reason, body.remote, unavailable=failed)

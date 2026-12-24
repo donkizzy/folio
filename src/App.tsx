@@ -90,16 +90,26 @@ export default function App() {
   const [choice, chooseQuota] = useState(false)
   const [signedIn, setQuota] = useState(false)
   const [consent, allow] = useState(false)
+  const [rewriteChoice, setRewriteChoice] = useState<string | null>(null)
   const [editorConsent, allowEditor] = useState('')
-  const editorId = JSON.stringify([status?.rewriteHost, status?.rewriteModel])
+  const rewriteOptions = status?.rewriteProviders ?? []
+  const selectedEditor =
+    rewriteOptions.find((p) => p.id === rewriteChoice) ?? rewriteOptions[0] ?? null
+  const activeRewriteHost = selectedEditor?.host ?? status?.rewriteHost ?? null
+  const activeRewriteModel = selectedEditor?.model ?? status?.rewriteModel ?? null
+  const activeRewriteProvider = rewriteOptions.length > 1 ? selectedEditor?.id ?? null : null
+  const editorId = JSON.stringify([activeRewriteHost, activeRewriteModel])
   const [autoChoice, chooseAuto] = useState(true)
   const [cache] = useState(() => new SuggestionCache())
   useEffect(() => () => cache.clear(), [cache])
-  const automatic = !!status?.rewriteHost && editorConsent === editorId
+  const automatic = !!activeRewriteHost && editorConsent === editorId
   const editorName =
-    status?.rewriteHost === 'router.huggingface.co'
-      ? 'Hugging Face' + (status.rewriteModel?.endsWith(':deepinfra') ? ' via DeepInfra' : '')
-      : status?.rewriteHost
+    selectedEditor?.label ||
+    (activeRewriteHost === 'router.huggingface.co'
+      ? 'Hugging Face' + (activeRewriteModel?.endsWith(':deepinfra') ? ' via DeepInfra' : '')
+      : activeRewriteHost === 'api.deepseek.com'
+        ? 'DeepSeek'
+        : activeRewriteHost)
   const editorInfo = (
     <>
       For each selected passage, {editorName} receives the text, up to 240 characters on each side and
@@ -298,7 +308,7 @@ export default function App() {
       open('settings')
       return
     }
-    if (using === 'local' && !confirmed && status.rewriteHost && !editorConsent) {
+    if (using === 'local' && !confirmed && activeRewriteHost && !editorConsent) {
       open('localCheck')
       return
     }
@@ -482,6 +492,7 @@ export default function App() {
         cache,
         remote: automatic,
         signedIn,
+        rewriteProvider: activeRewriteProvider,
         signal: controller.signal,
         progress: (state) => {
           setProgress(state)
@@ -607,8 +618,9 @@ export default function App() {
             if (selected)
               changeText(text.slice(0, selected.start) + v + text.slice(selected.end), false, v)
           }}
-          available={!!status?.rewriteHost}
+          available={!!activeRewriteHost}
           automatic={automatic}
+          rewriteProvider={activeRewriteProvider}
           baseline={result}
           permitted={allowed && result.mode === engine}
           signedIn={signedIn}
@@ -926,13 +938,40 @@ export default function App() {
           )}
           <h3>AI suggestions</h3>
           <p>
-            {status?.rewriteHost
+            {activeRewriteHost
               ? automatic
                 ? 'Folio compares up to three edits and recommends the lowest verified AI score.'
                 : 'Local suggestions are active until you enable AI for this draft.'
-              : 'Sign in with hf auth login on the server using a token with inference access. Local suggestions still work.'}
+              : 'Configure DEEPSEEK_API_KEY, QWEN_API_KEY / DASHSCOPE_API_KEY, or HF_TOKEN on the server. Local suggestions still work.'}
           </p>
-          {status?.rewriteHost && (
+          {rewriteOptions.length > 1 && (
+            <label className="quotaOption">
+              <span>
+                AI editing model
+                <small>{activeRewriteModel}</small>
+              </span>
+              <select
+                aria-label="AI editing model"
+                value={selectedEditor?.id ?? ''}
+                onChange={(e) => {
+                  const nextId = e.target.value
+                  const next = rewriteOptions.find((p) => p.id === nextId)
+                  setRewriteChoice(nextId)
+                  cache.clear()
+                  if (automatic && next) {
+                    allowEditor(JSON.stringify([next.host, next.model]))
+                  }
+                }}
+              >
+                {rewriteOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label} · {option.model}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {activeRewriteHost && (
             <button
               className="outline"
               onClick={() => {
@@ -998,7 +1037,7 @@ export default function App() {
           <p>
             Permission lasts for this draft in this tab. You can stop automatic checks in Analysis mode.
           </p>
-          {status?.rewriteHost && (
+          {activeRewriteHost && (
             <label className="quotaOption">
               <input
                 type="checkbox"
@@ -1027,7 +1066,7 @@ export default function App() {
             <button
               className="primary"
               onClick={() => {
-                if (status?.rewriteHost) setEditing(autoChoice ? editorId : 'local')
+                if (activeRewriteHost) setEditing(autoChoice ? editorId : 'local')
                 allow(true)
                 open(null)
                 setQuota(!!status?.spaceAccount && choice)

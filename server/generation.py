@@ -9,6 +9,10 @@ import httpx
 
 HF_URL = "https://router.huggingface.co/v1/chat/completions"
 HF_MODEL = "Qwen/Qwen3-235B-A22B-Instruct-2507:deepinfra"
+DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
+DEEPSEEK_MODEL = "deepseek-chat"
+QWEN_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
+QWEN_MODEL = "qwen-plus"
 
 
 @dataclass(frozen=True)
@@ -16,10 +20,28 @@ class Provider:
     url: str
     model: str
     key: str = field(repr=False)
+    id: str = "custom"
+    label: str = ""
 
     @property
     def host(self):
         return urlsplit(self.url).hostname
+
+
+def _valid_url(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+        return bool(
+            parts.hostname
+            and not (parts.username or parts.password or parts.query or parts.fragment)
+            and (
+                parts.scheme == "https"
+                or parts.scheme == "http"
+                and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+            )
+        )
+    except ValueError:
+        return False
 
 
 def hf_token():
@@ -34,31 +56,96 @@ def hf_token():
         return ""
 
 
-def provider() -> Provider | None:
+def providers() -> list[Provider]:
     if os.getenv("FOLIO_AI_EDITS", "1") != "1":
-        return None
-    url = os.getenv("FOLIO_REWRITE_URL", "").strip() or HF_URL
-    model = os.getenv("FOLIO_REWRITE_MODEL", "").strip()
-    key = os.getenv("FOLIO_REWRITE_KEY", "").strip()
-    if url == HF_URL:
-        # Never forward the CLI credential to a custom endpoint or redirect.
-        token = key or hf_token()
-        return Provider(url, model or HF_MODEL, token) if token else None
-    try:
-        parts = urlsplit(url)
-        if (
-            model
-            and parts.hostname
-            and not (parts.username or parts.password or parts.query or parts.fragment)
-            and (
-                parts.scheme == "https"
-                or parts.scheme == "http"
-                and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+        return []
+    custom_url = os.getenv("FOLIO_REWRITE_URL", "").strip()
+    custom_model = os.getenv("FOLIO_REWRITE_MODEL", "").strip()
+    custom_key = os.getenv("FOLIO_REWRITE_KEY", "").strip()
+    if custom_url and custom_url != HF_URL:
+        if custom_model and _valid_url(custom_url):
+            return [Provider(custom_url, custom_model, custom_key, id="custom")]
+        return []
+
+    preferred = os.getenv("FOLIO_REWRITE_PROVIDER", "auto").strip().lower() or "auto"
+    configured: list[Provider] = []
+
+    deepseek_key = os.getenv("DEEPSEEK_API_KEY", "").strip()
+    if deepseek_key:
+        deepseek_url = os.getenv("DEEPSEEK_URL", "").strip() or DEEPSEEK_URL
+        deepseek_model = (
+            os.getenv("DEEPSEEK_MODEL", "").strip()
+            or (custom_model if preferred == "deepseek" else "")
+            or DEEPSEEK_MODEL
+        )
+        if _valid_url(deepseek_url):
+            configured.append(
+                Provider(
+                    deepseek_url,
+                    deepseek_model,
+                    deepseek_key,
+                    id="deepseek",
+                    label="DeepSeek",
+                )
             )
-        ):
-            return Provider(url, model, key)
-    except ValueError:
-        pass
+
+    qwen_key = (
+        os.getenv("QWEN_API_KEY", "").strip()
+        or os.getenv("DASHSCOPE_API_KEY", "").strip()
+    )
+    if qwen_key:
+        qwen_url = (
+            os.getenv("QWEN_URL", "").strip()
+            or os.getenv("DASHSCOPE_URL", "").strip()
+            or QWEN_URL
+        )
+        qwen_model = (
+            os.getenv("QWEN_MODEL", "").strip()
+            or os.getenv("DASHSCOPE_MODEL", "").strip()
+            or (custom_model if preferred == "qwen" else "")
+            or QWEN_MODEL
+        )
+        if _valid_url(qwen_url):
+            configured.append(
+                Provider(
+                    qwen_url,
+                    qwen_model,
+                    qwen_key,
+                    id="qwen",
+                    label="Qwen",
+                )
+            )
+
+    # Never forward the CLI credential to a custom endpoint or redirect.
+    hf_key = custom_key or hf_token()
+    if hf_key:
+        configured.append(
+            Provider(
+                HF_URL,
+                custom_model or HF_MODEL,
+                hf_key,
+                id="huggingface",
+                label="Qwen (Hugging Face)",
+            )
+        )
+
+    if preferred != "auto":
+        chosen = [p for p in configured if p.id == preferred]
+        if not chosen:
+            return []
+        return chosen + [p for p in configured if p.id != preferred]
+    return configured
+
+
+def provider(name: str | None = None) -> Provider | None:
+    available = providers()
+    if not available:
+        return None
+    if not name:
+        return available[0]
+    for item in available:
+        if item.id == name:
+            return item
     return None
 
 
@@ -107,18 +194,21 @@ Example shape for two IDs: {"A":{"same_meaning":true,"same_voice":false},
 
 
 def complete(service: Provider, instruction: str, data: dict, budget: int) -> dict:
+    payload: dict = {
+        "model": service.model,
+        "messages": [
+            {"role": "system", "content": instruction},
+            {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.4 if instruction == COPYEDIT else 0.1,
+        "max_tokens": budget,
+    }
+    if (service.host or "").endswith("aliyuncs.com") and "qwen3" in service.model.lower():
+        payload["enable_thinking"] = False
     response = httpx.post(
         service.url,
-        json={
-            "model": service.model,
-            "messages": [
-                {"role": "system", "content": instruction},
-                {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
-            ],
-            "response_format": {"type": "json_object"},
-            "temperature": 0.4 if instruction == COPYEDIT else 0.1,
-            "max_tokens": budget,
-        },
+        json=payload,
         headers={"Authorization": f"Bearer {service.key}"} if service.key else {},
         follow_redirects=False,
         timeout=httpx.Timeout(60.0, connect=8.0),

@@ -1,4 +1,10 @@
 import type { Group, Mode, Scan } from './review'
+export type RewriteProvider = {
+  id: string
+  label: string
+  host: string | null
+  model: string
+}
 export type Status = {
   providers?: import('./comparison').Provider[]
   ready: boolean
@@ -8,6 +14,7 @@ export type Status = {
   spaceAccount: boolean
   rewriteHost: string | null
   rewriteModel: string | null
+  rewriteProviders?: RewriteProvider[]
 }
 export type EditOption = {
   replacement: string | null
@@ -73,6 +80,7 @@ type PreviewInput = {
   descriptions: string[]
   remote: boolean
   allowTie?: boolean
+  rewriteProvider?: string
 }
 
 // The server signs the full draft, detector and section scores in the receipt.
@@ -99,6 +107,7 @@ export class SuggestionCache {
     signedIn: boolean,
     retry = false,
     allowTie = false,
+    rewriteProvider?: string | null,
   ) {
     if (!baseline.receipt || group.unmapped) return Promise.reject(Error('A current scan is required'))
     return this.load(
@@ -114,6 +123,7 @@ export class SuggestionCache {
         end: group.end,
         remote,
         ...(allowTie ? { allowTie } : {}),
+        ...(remote && rewriteProvider ? { rewriteProvider } : {}),
         descriptions: group.features.slice(0, remote ? 6 : 20).map((f) => f.description),
       },
       baseline.sections[group.section].score,

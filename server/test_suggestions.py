@@ -13,7 +13,21 @@ from server import suggestions, generation
 def isolated_provider(monkeypatch):
     monkeypatch.setattr(generation, "hf_token", lambda: "")
     monkeypatch.setenv("FOLIO_AI_EDITS", "1")
-    for key in ("FOLIO_REWRITE_URL", "FOLIO_REWRITE_MODEL", "FOLIO_REWRITE_KEY"):
+    for key in (
+        "FOLIO_REWRITE_URL",
+        "FOLIO_REWRITE_MODEL",
+        "FOLIO_REWRITE_KEY",
+        "FOLIO_REWRITE_PROVIDER",
+        "DEEPSEEK_API_KEY",
+        "DEEPSEEK_MODEL",
+        "DEEPSEEK_URL",
+        "QWEN_API_KEY",
+        "QWEN_MODEL",
+        "QWEN_URL",
+        "DASHSCOPE_API_KEY",
+        "DASHSCOPE_MODEL",
+        "DASHSCOPE_URL",
+    ):
         monkeypatch.delenv(key, raising=False)
 
     def blocked(*a, **kw):
@@ -242,6 +256,53 @@ def test_hf_routing(monkeypatch):
     assert not generation.provider().key
     monkeypatch.setenv("FOLIO_AI_EDITS", "0")
     assert not suggestions.remote_available()
+
+
+def test_deepseek_and_qwen_providers(monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-test-key")
+    monkeypatch.setenv("QWEN_API_KEY", "qwen-test-key")
+    monkeypatch.setattr(generation, "hf_token", lambda: "hf-test-key")
+
+    items = generation.providers()
+    assert [p.id for p in items] == ["deepseek", "qwen", "huggingface"]
+    assert items[0].url == generation.DEEPSEEK_URL
+    assert items[0].model == generation.DEEPSEEK_MODEL
+    assert items[1].url == generation.QWEN_URL
+    assert items[1].model == generation.QWEN_MODEL
+    assert generation.provider("qwen").key == "qwen-test-key"
+    assert generation.provider("deepseek").key == "ds-test-key"
+    assert generation.provider("unknown") is None
+
+    monkeypatch.setenv("FOLIO_REWRITE_PROVIDER", "qwen")
+    monkeypatch.setenv("QWEN_MODEL", "qwen3-235b-a22b")
+    default = generation.provider()
+    assert default.id == "qwen"
+    assert default.model == "qwen3-235b-a22b"
+
+    captured = {}
+
+    def fake(url, **kwargs):
+        captured["url"] = url
+        captured["json"] = kwargs["json"]
+        captured["headers"] = kwargs["headers"]
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"replacements": []}'}}]},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx, "post", fake)
+    generation.complete(default, generation.COPYEDIT, {"passage": "Hi."}, 100)
+    assert captured["url"] == generation.QWEN_URL
+    assert captured["json"]["enable_thinking"] is False
+    assert captured["headers"]["Authorization"] == "Bearer qwen-test-key"
+
+    # DeepSeek requests must not include DashScope-specific enable_thinking
+    generation.complete(
+        generation.provider("deepseek"), generation.COPYEDIT, {"passage": "Hi."}, 100
+    )
+    assert captured["url"] == generation.DEEPSEEK_URL
+    assert "enable_thinking" not in captured["json"]
 
 
 @pytest.mark.parametrize(

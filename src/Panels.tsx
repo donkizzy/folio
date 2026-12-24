@@ -220,6 +220,7 @@ type ReviewProps = {
   step: (dir: number) => void
   available: boolean
   automatic: boolean
+  rewriteProvider?: string | null
   baseline: Scan
   permitted: boolean
   signedIn: boolean
@@ -245,6 +246,7 @@ export function Review({
   step,
   available,
   automatic,
+  rewriteProvider,
   baseline,
   permitted,
   signedIn,
@@ -276,7 +278,7 @@ export function Review({
       const refresh = force.current
       force.current = false
       cache
-        .forPassage(revision, text, baseline, g, remote, signedIn, refresh)
+        .forPassage(revision, text, baseline, g, remote, signedIn, refresh, false, rewriteProvider)
         .then((result) => {
           if (!stale) show({ result, remote })
         })
@@ -310,6 +312,7 @@ export function Review({
     baseline,
     permitted,
     signedIn,
+    rewriteProvider,
     receipt,
     waiting,
   ])

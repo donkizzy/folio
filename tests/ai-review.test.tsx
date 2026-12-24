@@ -653,3 +653,46 @@ it('asks before sending external API checks and never falls back on provider fai
   expect(host.textContent).not.toContain('secret')
   expect(button('Undo all')).toBeFalsy()
 })
+
+it('allows switching between configured DeepSeek and Qwen AI editors', async () => {
+  const prevFetch = globalThis.fetch
+  vi.stubGlobal('fetch', async (path: string, options: RequestInit) => {
+    if (path.endsWith('status')) {
+      return Response.json({
+        ready: false,
+        publicSpace: true,
+        providers: [],
+        spaceAccount: false,
+        rewriteHost: 'api.deepseek.com',
+        rewriteModel: 'deepseek-chat',
+        rewriteProviders: [
+          { id: 'deepseek', label: 'DeepSeek', host: 'api.deepseek.com', model: 'deepseek-chat' },
+          {
+            id: 'qwen',
+            label: 'Qwen',
+            host: 'dashscope-intl.aliyuncs.com',
+            model: 'qwen-plus',
+          },
+        ],
+      })
+    }
+    return prevFetch(path, options)
+  })
+  // Trigger fresh status poll
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(18000)
+  })
+  await checkDraft()
+  expect(remote().at(-1)?.body.rewriteProvider).toBe('deepseek')
+
+  await click('Hugging Face')
+  const select = host.querySelector<HTMLSelectElement>('select[aria-label="AI editing model"]')!
+  expect(select).toBeTruthy()
+  await act(async () => {
+    select.value = 'qwen'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await click('Close')
+  await settle()
+  expect(remote().at(-1)?.body.rewriteProvider).toBe('qwen')
+})

@@ -26,6 +26,7 @@ type Input = {
   cache: SuggestionCache
   remote: boolean
   signedIn: boolean
+  rewriteProvider?: string | null
   signal: AbortSignal
   progress: (state: FixProgress) => void
   commit: (draft: Draft, revision: number) => void
@@ -59,6 +60,7 @@ export async function fixAll({
   cache,
   remote,
   signedIn,
+  rewriteProvider,
   signal,
   progress,
   commit,
@@ -103,6 +105,7 @@ export async function fixAll({
       signedIn,
       false,
       !!checkExternal,
+      rewriteProvider,
     )
     signal.throwIfAborted()
     if (proposal.unavailable) throw Error('Suggestion service unavailable')

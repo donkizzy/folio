@@ -139,7 +139,11 @@ def test_context_limit_and_private_status(monkeypatch):
         "FOLIO_REWRITE_URL",
         "FOLIO_REWRITE_KEY",
         "FOLIO_REWRITE_MODEL",
+        "FOLIO_REWRITE_PROVIDER",
         "FOLIO_AI_EDITS",
+        "DEEPSEEK_API_KEY",
+        "QWEN_API_KEY",
+        "DASHSCOPE_API_KEY",
     ):
         monkeypatch.delenv(name, raising=False)
     status = client.get("/api/v1/status")
@@ -156,3 +160,58 @@ def test_context_limit_and_private_status(monkeypatch):
         },
     )
     assert result.status_code == 422
+
+
+def test_optional_basic_auth_and_proxy_origin(monkeypatch):
+    import base64
+
+    monkeypatch.setenv("FOLIO_ACCESS_PASSWORD", "s3cret")
+    monkeypatch.setenv("FOLIO_ACCESS_USER", "tester")
+    denied = client.get("/api/v1/status")
+    assert denied.status_code == 401
+    assert "Basic" in denied.headers["www-authenticate"]
+
+    wrong = base64.b64encode(b"tester:nope").decode()
+    assert (
+        client.get("/api/v1/status", headers={"Authorization": f"Basic {wrong}"}).status_code
+        == 401
+    )
+
+    good = base64.b64encode(b"tester:s3cret").decode()
+    assert (
+        client.get("/api/v1/status", headers={"Authorization": f"Basic {good}"}).status_code
+        == 200
+    )
+
+    monkeypatch.delenv("FOLIO_ACCESS_PASSWORD", raising=False)
+    monkeypatch.setenv("FOLIO_TRUST_PROXY", "1")
+    monkeypatch.setattr(app, "enable_space", True)
+    monkeypatch.setattr(space, "analyze_space", response)
+    proxied = client.post(
+        scan,
+        json={"revision": 1, "mode": "space", "allowPublic": True, "text": "Hello!"},
+        headers={
+            "Origin": "https://demo.trycloudflare.com",
+            "X-Forwarded-Host": "demo.trycloudflare.com",
+        },
+    )
+    assert proxied.status_code == 200
+
+
+def test_status_lists_deepseek_and_qwen_without_leaking_keys(monkeypatch):
+    from server import generation
+
+    monkeypatch.setattr(generation, "hf_token", lambda: "")
+    for name in ("FOLIO_REWRITE_URL", "FOLIO_REWRITE_KEY", "FOLIO_REWRITE_MODEL", "FOLIO_REWRITE_PROVIDER"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-secret-123")
+    monkeypatch.setenv("QWEN_API_KEY", "qwen-secret-456")
+
+    status = client.get("/api/v1/status")
+    assert status.status_code == 200
+    body = status.json()
+    assert body["rewriteHost"] == "api.deepseek.com"
+    assert body["rewriteModel"] == "deepseek-chat"
+    assert [p["id"] for p in body["rewriteProviders"]] == ["deepseek", "qwen"]
+    assert "ds-secret-123" not in status.text
+    assert "qwen-secret-456" not in status.text

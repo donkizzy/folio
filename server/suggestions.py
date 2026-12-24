@@ -270,8 +270,10 @@ def _manual(message: str) -> dict:
     return {"replacement": None, "explanation": message, "source": "manual"}
 
 
-def remote_available() -> bool:
-    return generation.provider() is not None
+def remote_available(provider_id: str | None = None) -> bool:
+    return (
+        generation.provider(provider_id) if provider_id else generation.provider()
+    ) is not None
 
 
 _VOICE = re.compile(
@@ -324,8 +326,16 @@ def _unavailable(message: str) -> dict:
     return {**_manual(message), "unavailable": True}
 
 
-def _remote(text: str, descriptions: list[str], before: str, after: str) -> dict:
-    service = generation.provider()
+def _remote(
+    text: str,
+    descriptions: list[str],
+    before: str,
+    after: str,
+    provider_id: str | None = None,
+) -> dict:
+    service = (
+        generation.provider(provider_id) if provider_id else generation.provider()
+    )
     if not service:
         return _unavailable(
             "No editing model is connected. Use the local option or edit this passage yourself."
@@ -443,6 +453,7 @@ def suggest(
     *,
     before: str = "",
     after: str = "",
+    provider_id: str | None = None,
 ) -> dict:
     """Produce candidates for detector screening, preserving outer whitespace."""
     text = passage.strip()
@@ -454,7 +465,7 @@ def suggest(
         )
     topics = " ".join(descriptions).lower()
     if use_remote:
-        result = _remote(text, descriptions, before, after)
+        result = _remote(text, descriptions, before, after, provider_id=provider_id)
     else:
         guidance = next(
             (message for pattern, message in _GUIDANCE if re.search(pattern, topics)),
@@ -500,11 +511,23 @@ def local_voice_check(original: str, replacement: str) -> bool:
 
 
 def candidates(
-    passage: str, descriptions: list[str], remote: bool, before: str, after: str
+    passage: str,
+    descriptions: list[str],
+    remote: bool,
+    before: str,
+    after: str,
+    provider_id: str | None = None,
 ) -> tuple[list[dict], str, bool]:
     """Only candidates that clear the wording checks may enter the scorer."""
     if remote:
-        result = suggest(passage, descriptions, True, before=before, after=after)
+        result = suggest(
+            passage,
+            descriptions,
+            True,
+            before=before,
+            after=after,
+            provider_id=provider_id,
+        )
         if result["replacement"] is None:
             return [], result["explanation"], result.get("unavailable", False)
         others = result.pop("others", [])
