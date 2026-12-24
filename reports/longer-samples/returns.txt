@@ -1,0 +1,9 @@
+At the end of last month, the branch library asked us to find out why books that people had returned were still showing up on their accounts. At first we thought the scanner was missing the last digit of the barcode. We tried the oldest scanner at the desk, the spare from the storeroom and a phone. All three read the same number.
+
+We followed a book through the entire returns process in order to understand the problem. A reader dropped it through the slot at half past seven on Monday morning. The caretaker emptied the box at eight and left the book on a trolley behind the desk. At nine, the clerk scanned it and pushed the trolley into the children's room. The book was back on the shelf by ten.
+
+The account still showed a loan. The clerk had been checking in books all morning with the computer set to the previous Friday. On Fridays the mobile library brings in a crate of returns from three schools, and the desk staff backdate the whole crate. Nobody had changed the setting when the last book came out.
+
+We ran the same test the next morning. This time we found the book on the correct date in the desk log, but the reader still had a reminder in her inbox. The email service had copied the list at six that morning. It would have sent that message even if the date at the desk had been right.
+
+The supervisor now prints the date on the first receipt of the day and leaves it beside the scanner. We also moved the reminder job to noon. That gives the desk three hours to deal with the overnight box. On a busy Monday, the trolley may still be half full at lunchtime. We'll count those cases separately before deciding whether to move the job again.

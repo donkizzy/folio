@@ -1,0 +1,64 @@
+{
+  "samples": "Two synthetic English originals and their local candidate edits. Null means unverified or not run.",
+  "records": [
+    {
+      "file": "returns.txt",
+      "sha256": "9e58589375158b3a53944f7d880d407078c1ce314837df038bfc7005c4ffa84b",
+      "words": 312,
+      "characters": 1661,
+      "detectorScope": {
+        "model": "liamdugan/detector-scope",
+        "tau": 0.85,
+        "score": 0.46
+      },
+      "gptzero": null,
+      "pangram": {
+        "version": "4.1",
+        "headline": "AI Generated",
+        "ai": 1,
+        "middle": 0,
+        "human": 0,
+        "confidence": "high"
+      }
+    },
+    {
+      "file": "returns-candidate.txt",
+      "sha256": "c6fdf86a94748b2e678d3670522dbf496d7112dcfea4a72aa8a8626b23ca2165",
+      "words": 310,
+      "characters": 1652,
+      "detectorScope": {
+        "model": "liamdugan/detector-scope",
+        "tau": 0.85,
+        "score": 0.46
+      },
+      "gptzero": null,
+      "pangram": null
+    },
+    {
+      "file": "garden.txt",
+      "sha256": "dda899c508aae7757c7ed91c1cda01f3afdbad63b4b7dc16f6f2432b7b6bd7c0",
+      "words": 314,
+      "characters": 1727,
+      "detectorScope": {
+        "model": "liamdugan/detector-scope",
+        "tau": 0.85,
+        "score": 0.6
+      },
+      "gptzero": null,
+      "pangram": null
+    },
+    {
+      "file": "garden-candidate.txt",
+      "sha256": "9fe3c270d76827592a34f671d3dd1ae3c316531255dc9c1894c24dace20e31d9",
+      "words": 311,
+      "characters": 1716,
+      "detectorScope": {
+        "model": "liamdugan/detector-scope",
+        "tau": 0.85,
+        "score": 0.61
+      },
+      "gptzero": null,
+      "pangram": null
+    }
+  ]
+}
