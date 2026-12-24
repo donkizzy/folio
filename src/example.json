@@ -1,0 +1,669 @@
+{
+  "text": "By six, the jetty at Ikorodu smelled of diesel and roasted corn. The woman in front of me bought two cobs, wrapped one in yesterday’s paper and handed it to the driver.\n\nWe waited for the rain. We waited for the tide. A boy in a yellow shirt counted the life jackets twice, then waved us aboard. What a relief!\n\nIn conclusion, the trip took just seventeen minutes. I spent most of it watching the empty seat beside me fill with rain.",
+  "sections": [
+    {
+      "model": "liamdugan/detector-scope",
+      "score": 0.69,
+      "tau": 0.85,
+      "logit": null,
+      "bias": null,
+      "tokenCount": null,
+      "threshold": null,
+      "features": [
+        {
+          "id": "13_2153",
+          "description": "Exclamation points used at the end of emotional or emphatic sentences",
+          "importance": 0.33517491817474365,
+          "ranges": [
+            {
+              "start": 309,
+              "end": 310,
+              "activation": 57.389
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "22_3891",
+          "description": "Transitions used to summarize or conclude a text",
+          "importance": 0.2341218888759613,
+          "ranges": [
+            {
+              "start": 314,
+              "end": 326,
+              "activation": 63.135
+            }
+          ],
+          "fidelity": 0.85
+        },
+        {
+          "id": "17_4337",
+          "description": "Introductory transition words signaling a summary or final thought",
+          "importance": 0.08450017869472504,
+          "ranges": [
+            {
+              "start": 314,
+              "end": 326,
+              "activation": 17.11
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "7_1739",
+          "description": "Words related to quantifying or subsetting groups like part some or partially",
+          "importance": -0.06083196401596069,
+          "ranges": [
+            {
+              "start": 377,
+              "end": 383,
+              "activation": 6.426
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "22_8152",
+          "description": "Words or phrases used to express proportions or parts of a whole",
+          "importance": -0.05310448259115219,
+          "ranges": [
+            {
+              "start": 377,
+              "end": 380,
+              "activation": 20.349
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "13_6089",
+          "description": "Negative sentiment or complaints about food quality or experiences",
+          "importance": -0.051925938576459885,
+          "ranges": [
+            {
+              "start": 121,
+              "end": 131,
+              "activation": 6.505
+            },
+            {
+              "start": 132,
+              "end": 139,
+              "activation": 6.802
+            }
+          ],
+          "fidelity": 0.89
+        },
+        {
+          "id": "17_7884",
+          "description": "Positive adjectives and nouns used in restaurant and service reviews",
+          "importance": -0.05035415291786194,
+          "ranges": [
+            {
+              "start": 355,
+              "end": 363,
+              "activation": 4.446
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "13_7666",
+          "description": "Parts of words in australian aboriginal or obscure geographic languages and names",
+          "importance": -0.04321777820587158,
+          "ranges": [
+            {
+              "start": 20,
+              "end": 25,
+              "activation": 8.041
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "13_12096",
+          "description": "Words and phrases introducing an analogy or illustrative comparison",
+          "importance": -0.028763532638549805,
+          "ranges": [
+            {
+              "start": 314,
+              "end": 325,
+              "activation": 4.015
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "13_2718",
+          "description": "First person past tense narrative reflecting on a completed interaction or decision",
+          "importance": -0.0274546816945076,
+          "ranges": [
+            {
+              "start": 266,
+              "end": 272,
+              "activation": 3.451
+            },
+            {
+              "start": 284,
+              "end": 287,
+              "activation": 3.615
+            }
+          ],
+          "fidelity": 0.89
+        },
+        {
+          "id": "13_8072",
+          "description": "Food items appearing on restaurant menus",
+          "importance": -0.01973492093384266,
+          "ranges": [
+            {
+              "start": 100,
+              "end": 103,
+              "activation": 3.821
+            }
+          ],
+          "fidelity": 0.89
+        },
+        {
+          "id": "13_12943",
+          "description": "Restaurant service staff and interpersonal interaction cues",
+          "importance": -0.018526146188378334,
+          "ranges": [
+            {
+              "start": 114,
+              "end": 118,
+              "activation": 3.734
+            },
+            {
+              "start": 156,
+              "end": 167,
+              "activation": 5.443
+            },
+            {
+              "start": 219,
+              "end": 223,
+              "activation": 5.752
+            },
+            {
+              "start": 241,
+              "end": 249,
+              "activation": 11.175
+            },
+            {
+              "start": 266,
+              "end": 284,
+              "activation": 15.593
+            },
+            {
+              "start": 294,
+              "end": 295,
+              "activation": 3.701
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "7_14757",
+          "description": "Words indicating food ordering or consumption preferences in dining reviews",
+          "importance": -0.017254367470741272,
+          "ranges": [
+            {
+              "start": 58,
+              "end": 63,
+              "activation": 3.202
+            },
+            {
+              "start": 96,
+              "end": 106,
+              "activation": 6.51
+            },
+            {
+              "start": 114,
+              "end": 118,
+              "activation": 4.304
+            },
+            {
+              "start": 121,
+              "end": 131,
+              "activation": 2.559
+            },
+            {
+              "start": 132,
+              "end": 133,
+              "activation": 2.567
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "22_10761",
+          "description": "Words related to physical sensations or gore such as bleeding footprints or bloodcurdling screams",
+          "importance": -0.013986621983349323,
+          "ranges": [
+            {
+              "start": 28,
+              "end": 39,
+              "activation": 11.566
+            }
+          ],
+          "fidelity": 0.89
+        },
+        {
+          "id": "17_15571",
+          "description": "Phrase start over including related revisions and redoing tasks",
+          "importance": -0.01272627990692854,
+          "ranges": [
+            {
+              "start": 272,
+              "end": 278,
+              "activation": 9.838
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "7_14028",
+          "description": "Interrogative phrases or inquisitive interjections often appearing within dialogue or direct questioning",
+          "importance": -0.010674702003598213,
+          "ranges": [
+            {
+              "start": 6,
+              "end": 7,
+              "activation": 2.509
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "13_1856",
+          "description": "Words related to culture societal norms and cultural practices",
+          "importance": -0.009996135719120502,
+          "ranges": [
+            {
+              "start": 167,
+              "end": 168,
+              "activation": 5.444
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "17_5329",
+          "description": "Comparative phrases describing something as inferior or insignificant",
+          "importance": -0.00832513440400362,
+          "ranges": [
+            {
+              "start": 300,
+              "end": 302,
+              "activation": 4.74
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "17_13786",
+          "description": "Instructions or steps involving numbering and organizing content such as pages or segments",
+          "importance": -0.0070115551352500916,
+          "ranges": [
+            {
+              "start": 241,
+              "end": 249,
+              "activation": 24.416
+            },
+            {
+              "start": 258,
+              "end": 266,
+              "activation": 6.824
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "17_1464",
+          "description": "Parts of proper nouns or names containing unusual letter sequences often in european geography or foreign names",
+          "importance": -0.00508832186460495,
+          "ranges": [
+            {
+              "start": 22,
+              "end": 25,
+              "activation": 8.531
+            }
+          ],
+          "fidelity": 0.85
+        },
+        {
+          "id": "17_2148",
+          "description": "Word today including variations like days when referring to current time or the present",
+          "importance": 0.0036164703778922558,
+          "ranges": [
+            {
+              "start": 121,
+              "end": 131,
+              "activation": 12.79
+            }
+          ],
+          "fidelity": 0.85
+        },
+        {
+          "id": "13_12962",
+          "description": "Interpersonal conflict ultimatums and conditional threats",
+          "importance": -0.003448153380304575,
+          "ranges": [
+            {
+              "start": 266,
+              "end": 272,
+              "activation": 4.589
+            }
+          ],
+          "fidelity": 0.89
+        },
+        {
+          "id": "22_11803",
+          "description": "Indicates cost price or admission fees",
+          "importance": -0.003439944004639983,
+          "ranges": [
+            {
+              "start": 96,
+              "end": 100,
+              "activation": 9.737
+            },
+            {
+              "start": 355,
+              "end": 363,
+              "activation": 9.929
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "22_3392",
+          "description": "Narrative descriptions of personal perseverance overcoming adversity or collaborative effort in stories",
+          "importance": 0.00327090360224247,
+          "ranges": [
+            {
+              "start": 196,
+              "end": 203,
+              "activation": 8.806
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "17_6805",
+          "description": "Transferring power control or responsibility from one entity to another",
+          "importance": -0.002326459623873234,
+          "ranges": [
+            {
+              "start": 143,
+              "end": 153,
+              "activation": 22.454
+            }
+          ],
+          "fidelity": 0.9
+        },
+        {
+          "id": "7_1634",
+          "description": "Words related to exploitation or selfish behavior in socio-political or ethical contexts",
+          "importance": -0.0018269624561071396,
+          "ranges": [
+            {
+              "start": 39,
+              "end": 46,
+              "activation": 3.621
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "22_15513",
+          "description": "Words related to sales transactions inventory quantities and commercial accounting terminology",
+          "importance": -0.0012801485136151314,
+          "ranges": [
+            {
+              "start": 258,
+              "end": 266,
+              "activation": 8.861
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "13_7385",
+          "description": "Phrases or sequences connecting clauses often including commas or conversational filler",
+          "importance": -0.0012515595881268382,
+          "ranges": [
+            {
+              "start": 335,
+              "end": 340,
+              "activation": 4.293
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "17_9872",
+          "description": "Words related to misinterpretation, misunderstanding, or interpreting meanings",
+          "importance": -0.0008121767896227539,
+          "ranges": [
+            {
+              "start": 414,
+              "end": 417,
+              "activation": 6.078
+            }
+          ],
+          "fidelity": 0.85
+        },
+        {
+          "id": "22_323",
+          "description": "Word today followed by the possessive apostrophe or as a standalone temporal adverb",
+          "importance": 0.0008034383645281196,
+          "ranges": [
+            {
+              "start": 121,
+              "end": 131,
+              "activation": 49.829
+            },
+            {
+              "start": 132,
+              "end": 133,
+              "activation": 27.622
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "7_5918",
+          "description": "Narrative shifts or sudden plot developments often introduced by adverbs of time or scene changes",
+          "importance": 0.0007322231540456414,
+          "ranges": [
+            {
+              "start": 217,
+              "end": 226,
+              "activation": 3.132
+            },
+            {
+              "start": 422,
+              "end": 427,
+              "activation": 3.723
+            }
+          ],
+          "fidelity": 0.85
+        },
+        {
+          "id": "22_8482",
+          "description": "Writing or recording information on physical surfaces or paper",
+          "importance": -0.000668965803924948,
+          "ranges": [
+            {
+              "start": 118,
+              "end": 121,
+              "activation": 28.295
+            },
+            {
+              "start": 132,
+              "end": 133,
+              "activation": 12.411
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "13_10111",
+          "description": "Activates on the phrase rest of followed by the or other variations of the phrase rest of",
+          "importance": -0.0006017773412168026,
+          "ranges": [
+            {
+              "start": 377,
+              "end": 380,
+              "activation": 22.974
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "22_6741",
+          "description": "First-person plural pronoun we",
+          "importance": 0.0005233339034020901,
+          "ranges": [
+            {
+              "start": 170,
+              "end": 172,
+              "activation": 82.666
+            },
+            {
+              "start": 193,
+              "end": 196,
+              "activation": 82.719
+            },
+            {
+              "start": 284,
+              "end": 287,
+              "activation": 53.977
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "7_4392",
+          "description": "Restaurant service complaints and bill adjustments",
+          "importance": -0.00046902362373657525,
+          "ranges": [
+            {
+              "start": 266,
+              "end": 272,
+              "activation": 2.917
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "17_12357",
+          "description": "Temporal condition markers including until and til",
+          "importance": 0.00016977879568003118,
+          "ranges": [
+            {
+              "start": 179,
+              "end": 183,
+              "activation": 8.813
+            },
+            {
+              "start": 203,
+              "end": 207,
+              "activation": 10.022
+            }
+          ],
+          "fidelity": 0.87
+        },
+        {
+          "id": "13_7310",
+          "description": "First person plural pronoun we and us",
+          "importance": 0.00016509539273101836,
+          "ranges": [
+            {
+              "start": 170,
+              "end": 172,
+              "activation": 42.698
+            },
+            {
+              "start": 193,
+              "end": 196,
+              "activation": 35.487
+            },
+            {
+              "start": 284,
+              "end": 287,
+              "activation": 22.384
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "13_9394",
+          "description": "Hardship trauma adversity and emotional pain",
+          "importance": 8.390935545321554e-05,
+          "ranges": [
+            {
+              "start": 432,
+              "end": 433,
+              "activation": 5.139
+            }
+          ],
+          "fidelity": 0.88
+        },
+        {
+          "id": "17_4301",
+          "description": "Legal or administrative bodies and their rulings",
+          "importance": -5.7129600463667884e-05,
+          "ranges": [
+            {
+              "start": 273,
+              "end": 278,
+              "activation": 4.652
+            }
+          ],
+          "fidelity": 0.9
+        },
+        {
+          "id": "22_8347",
+          "description": "Quantitative comparative phrases indicating magnitude or multiplier relations",
+          "importance": -1.564142257848289e-05,
+          "ranges": [
+            {
+              "start": 335,
+              "end": 345,
+              "activation": 10.913
+            }
+          ],
+          "fidelity": 0.86
+        },
+        {
+          "id": "13_615",
+          "description": "Academic peer review feedback focusing on authors contributions and comparisons",
+          "importance": -6.886491519253468e-06,
+          "ranges": [
+            {
+              "start": 284,
+              "end": 287,
+              "activation": 5.247
+            }
+          ],
+          "fidelity": 0.85
+        },
+        {
+          "id": "17_9755",
+          "description": "Words indicating the origin or basis of a statement such as stems, lies, or motivated",
+          "importance": 6.257678251131438e-06,
+          "ranges": [
+            {
+              "start": 380,
+              "end": 383,
+              "activation": 4.754
+            }
+          ],
+          "fidelity": 0.88
+        }
+      ],
+      "start": 0,
+      "end": 433
+    }
+  ]
+}
