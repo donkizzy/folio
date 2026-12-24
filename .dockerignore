@@ -1,0 +1,10 @@
+.git
+.venv
+.env*
+.idea
+node_modules
+dist
+**/__pycache__
+models
+*.log
+.ruff_cache
